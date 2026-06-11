@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Panel admin RSVP — Enzo & Katherine">
+  <title>Admin RSVP — Enzo & Katherine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500&display=swap"
+    rel="stylesheet"
+  >
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  >
+  <style>
+    :root {
+      --burgundy: #5c1225;
+      --burgundy-light: #7a2a3d;
+      --cream: #faf7f2;
+      --gold: #d4b06a;
+      --text-soft: #7a7570;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #f3ede4;
+      color: #2e2e2e;
+      min-height: 100vh;
+    }
+
+    .admin-header {
+      background: var(--burgundy);
+      color: #fff;
+      padding: 1.5rem 0;
+    }
+
+    .admin-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.75rem;
+      margin: 0;
+    }
+
+    .admin-header p {
+      margin: 0.35rem 0 0;
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid rgba(212, 176, 106, 0.35);
+      border-radius: 0;
+      padding: 1.25rem;
+      height: 100%;
+    }
+
+    .stat-card__num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: var(--burgundy);
+      line-height: 1;
+    }
+
+    .stat-card__label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-top: 0.35rem;
+    }
+
+    .login-box,
+    .toolbar,
+    .family-card {
+      background: #fff;
+      border: 1px solid rgba(212, 176, 106, 0.35);
+      border-radius: 0;
+    }
+
+    .login-box {
+      max-width: 420px;
+      margin: 4rem auto;
+      padding: 2rem;
+    }
+
+    .login-box h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--burgundy);
+    }
+
+    .btn-burgundy {
+      background: var(--burgundy);
+      border: none;
+      border-radius: 0;
+      color: #fff;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.7rem 1.25rem;
+    }
+
+    .btn-burgundy:hover,
+    .btn-burgundy:focus {
+      background: var(--burgundy-light);
+      color: #fff;
+    }
+
+    .btn-outline-burgundy {
+      border: 1px solid var(--burgundy);
+      border-radius: 0;
+      color: var(--burgundy);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.55rem 1rem;
+    }
+
+    .btn-outline-burgundy:hover,
+    .btn-outline-burgundy:focus,
+    .btn-outline-burgundy.active {
+      background: var(--burgundy);
+      color: #fff;
+    }
+
+    .badge-attend {
+      background: rgba(92, 18, 37, 0.12);
+      color: var(--burgundy);
+    }
+
+    .badge-decline {
+      background: rgba(122, 117, 112, 0.15);
+      color: #555;
+    }
+
+    .badge-pending {
+      background: rgba(212, 176, 106, 0.2);
+      color: #8a6d2b;
+    }
+
+    .family-card {
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .family-card__head {
+      background: var(--cream);
+      border-bottom: 1px solid rgba(212, 176, 106, 0.25);
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .family-card__title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--burgundy);
+      margin: 0;
+    }
+
+    .family-card__body {
+      padding: 0;
+    }
+
+    .member-table {
+      width: 100%;
+      margin: 0;
+      font-size: 0.85rem;
+    }
+
+    .member-table th {
+      background: #fff;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      font-weight: 500;
+      border-bottom: 1px solid rgba(212, 176, 106, 0.25);
+    }
+
+    .member-table td,
+    .member-table th {
+      padding: 0.75rem 1.25rem;
+      vertical-align: middle;
+    }
+
+    .family-notes {
+      padding: 0.85rem 1.25rem;
+      background: rgba(247, 242, 234, 0.6);
+      border-top: 1px solid rgba(212, 176, 106, 0.2);
+      font-size: 0.85rem;
+    }
+
+    .family-notes strong {
+      color: var(--burgundy);
+      font-weight: 500;
+    }
+
+    .tag-yes {
+      color: var(--burgundy);
+      font-weight: 500;
+    }
+
+    .tag-no {
+      color: var(--text-soft);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toolbar {
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .updated-at {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    @media (max-width: 576px) {
+      .member-table thead {
+        display: none;
+      }
+
+      .member-table tr {
+        display: block;
+        border-bottom: 1px solid rgba(212, 176, 106, 0.2);
+        padding: 0.75rem 1rem;
+      }
+
+      .member-table td {
+        display: block;
+        border: none;
+        padding: 0.2rem 0;
+      }
+
+      .member-table td::before {
+        content: attr(data-label);
+        font-size: 0.62rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-soft);
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="container">
+      <h1>Panel RSVP — Enzo & Katherine</h1>
+      <p>Resumen de confirmaciones por familia</p>
+    </div>
+  </header>
+
+  <main class="container py-4">
+
+    <section id="login-section" class="login-box">
+      <h2>Acceso privado</h2>
+      <p class="text-muted small mb-3">
+        Ingresa tu clave de administrador. Solo tú debes tener este enlace.
+      </p>
+      <form id="login-form">
+        <div class="mb-3">
+          <label for="admin-token" class="form-label small">
+            Clave de acceso
+          </label>
+          <input
+            type="password"
+            class="form-control"
+            id="admin-token"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+        <button type="submit" class="btn btn-burgundy w-100">
+          Entrar
+        </button>
+      </form>
+      <p id="login-error" class="text-danger small mt-3 hidden"></p>
+    </section>
+
+    <section id="dashboard-section" class="hidden">
+      <div class="row g-3 mb-4" id="summary-cards"></div>
+
+      <div class="toolbar d-flex flex-wrap gap-2 align-items-center">
+        <div class="btn-group flex-wrap" role="group" id="filter-buttons">
+          <button
+            type="button"
+            class="btn btn-outline-burgundy active"
+            data-filter="all"
+          >
+            Todas
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-burgundy"
+            data-filter="confirmed"
+          >
+            Asisten
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-burgundy"
+            data-filter="declined"
+          >
+            No asisten
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-burgundy"
+            data-filter="pending"
+          >
+            Pendientes
+          </button>
+        </div>
+        <div class="ms-auto d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-outline-burgundy" id="btn-refresh">
+            Actualizar
+          </button>
+          <button type="button" class="btn btn-burgundy" id="btn-export">
+            Descargar CSV
+          </button>
+          <button type="button" class="btn btn-outline-burgundy" id="btn-logout">
+            Salir
+          </button>
+        </div>
+      </div>
+
+      <p id="dashboard-error" class="text-danger hidden"></p>
+      <div id="families-list"></div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
