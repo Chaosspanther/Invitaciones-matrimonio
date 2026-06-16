@@ -21,16 +21,20 @@
     pending: 'Sin responder',
     yes: 'Sí',
     no: 'No',
-    meat: 'Come carne',
-    vegetarian: 'Vegetariano/a',
-    sugarYes: 'Restricción azúcar',
-    sugarNo: 'Sin restricción',
+    meat: 'Carnívoro',
+    vegetarian: 'Vegetariano',
     notApplicable: '—'
   };
 
   let dashboardData = null;
   let currentFilter = 'all';
+  let currentSideFilter = 'all';
   let adminToken = null;
+
+  const SIDE_LABELS = {
+    novia: 'Parte de la novia (Katherine)',
+    novio: 'Parte del novio (Enzo)'
+  };
 
   const els = {
     loginSection: document.getElementById('login-section'),
@@ -39,8 +43,10 @@
     loginError: document.getElementById('login-error'),
     adminTokenInput: document.getElementById('admin-token'),
     summaryCards: document.getElementById('summary-cards'),
+    sideSummary: document.getElementById('side-summary'),
     familiesList: document.getElementById('families-list'),
     dashboardError: document.getElementById('dashboard-error'),
+    sideFilterButtons: document.getElementById('side-filter-buttons'),
     filterButtons: document.getElementById('filter-buttons'),
     btnRefresh: document.getElementById('btn-refresh'),
     btnExport: document.getElementById('btn-export'),
@@ -144,22 +150,6 @@
     return LABELS.notApplicable;
   }
 
-  function sugarLabel(member, familyStatus) {
-    if (familyStatus !== 'confirmed' || !member.attending) {
-      return LABELS.notApplicable;
-    }
-
-    if (member.sugar_restriction === true) {
-      return LABELS.sugarYes;
-    }
-
-    if (member.sugar_restriction === false) {
-      return LABELS.sugarNo;
-    }
-
-    return LABELS.notApplicable;
-  }
-
   function renderSummary(summary) {
     const cards = [
       { num: summary.total_families, label: 'Familias' },
@@ -179,6 +169,25 @@
         '</div>'
       );
     }).join('');
+
+    if (summary.novia && summary.novio && els.sideSummary) {
+      els.sideSummary.classList.remove('hidden');
+      els.sideSummary.innerHTML =
+        '<p class="side-summary__text">' +
+          '<strong>Novia:</strong> ' +
+          summary.novia.confirmed + ' confirman · ' +
+          summary.novia.declined + ' no asisten · ' +
+          summary.novia.pending + ' pendientes · ' +
+          summary.novia.attending_members + ' personas' +
+        '</p>' +
+        '<p class="side-summary__text">' +
+          '<strong>Novio:</strong> ' +
+          summary.novio.confirmed + ' confirman · ' +
+          summary.novio.declined + ' no asisten · ' +
+          summary.novio.pending + ' pendientes · ' +
+          summary.novio.attending_members + ' personas' +
+        '</p>';
+    }
   }
 
   function renderStatusBadge(status) {
@@ -224,9 +233,6 @@
             '<td data-label="Asiste" class="' + attendClass + '">' +
               attendText +
             '</td>' +
-            '<td data-label="Azúcar">' +
-              sugarLabel(member, status) +
-            '</td>' +
             '<td data-label="Alimentación">' +
               dietLabel(member, status) +
             '</td>' +
@@ -240,7 +246,6 @@
             '<thead><tr>' +
               '<th>Integrante</th>' +
               '<th>Asiste</th>' +
-              '<th>Azúcar</th>' +
               '<th>Alimentación</th>' +
             '</tr></thead>' +
             '<tbody>' + rows + '</tbody>' +
@@ -286,13 +291,31 @@
   }
 
   function filterFamilies(families) {
-    if (currentFilter === 'all') {
-      return families;
-    }
-
     return families.filter(function (family) {
+      if (
+        currentSideFilter !== 'all' &&
+        family.side !== currentSideFilter
+      ) {
+        return false;
+      }
+
+      if (currentFilter === 'all') {
+        return true;
+      }
+
       return getFamilyStatus(family) === currentFilter;
     });
+  }
+
+  function renderSideBlock(title, families) {
+    if (!families.length) {
+      return '';
+    }
+
+    return (
+      '<h2 class="side-heading">' + escapeHtml(title) + '</h2>' +
+      families.map(renderFamilyCard).join('')
+    );
   }
 
   function renderFamilies(families) {
@@ -307,6 +330,20 @@
     if (!filtered.length) {
       els.familiesList.innerHTML =
         '<p class="text-muted">' + MESSAGES.EMPTY_FILTER + '</p>';
+      return;
+    }
+
+    if (currentSideFilter === 'all') {
+      const novia = filtered.filter(function (f) {
+        return f.side === 'novia';
+      });
+      const novio = filtered.filter(function (f) {
+        return f.side === 'novio';
+      });
+
+      els.familiesList.innerHTML =
+        renderSideBlock(SIDE_LABELS.novia, novia) +
+        renderSideBlock(SIDE_LABELS.novio, novio);
       return;
     }
 
@@ -354,13 +391,17 @@
     renderDashboard(data);
   }
 
+  function sideLabel(side) {
+    return side === 'novia' ? 'Novia' : 'Novio';
+  }
+
   function buildCsvRows(families) {
     const rows = [[
+      'Lado',
       'Familia',
       'Estado',
       'Integrante',
       'Asiste',
-      'Azúcar',
       'Alimentación',
       'Comentario familia',
       'Actualizado'
@@ -378,12 +419,13 @@
       const updated = family.rsvp
         ? formatDate(family.rsvp.updated_at)
         : '';
+      const side = sideLabel(family.side || '');
 
       if (status === 'pending' || status === 'declined') {
         rows.push([
+          side,
           family.name,
           statusText,
-          '',
           '',
           '',
           '',
@@ -395,11 +437,11 @@
 
       (family.members || []).forEach(function (member) {
         rows.push([
+          side,
           family.name,
           statusText,
           member.full_name,
           member.attending ? LABELS.yes : LABELS.no,
-          sugarLabel(member, status),
           dietLabel(member, status),
           notes,
           updated
@@ -455,6 +497,25 @@
 
       currentFilter = btn.dataset.filter;
       els.filterButtons.querySelectorAll('[data-filter]').forEach(
+        function (button) {
+          button.classList.toggle('active', button === btn);
+        }
+      );
+
+      if (dashboardData) {
+        renderFamilies(dashboardData.families || []);
+      }
+    });
+
+    els.sideFilterButtons.addEventListener('click', function (event) {
+      const btn = event.target.closest('[data-side]');
+
+      if (!btn) {
+        return;
+      }
+
+      currentSideFilter = btn.dataset.side;
+      els.sideFilterButtons.querySelectorAll('[data-side]').forEach(
         function (button) {
           button.classList.toggle('active', button === btn);
         }

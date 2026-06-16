@@ -272,10 +272,9 @@
   function buildMemberRow(member, saved) {
     const savedMember = saved || {};
     const attending = savedMember.attending === true;
-    const sugar = savedMember.sugar_restriction;
     const veg = savedMember.vegetarian;
     const row = document.createElement('div');
-    row.className = 'member-row reveal';
+    row.className = 'member-row';
     row.dataset.memberId = member.id;
 
     row.innerHTML =
@@ -286,27 +285,14 @@
       '</label>' +
       '<div class="member-row__details' +
         (attending ? '' : ' hidden') + '">' +
-        '<p class="member-row__hint">Preferencias (opcional)</p>' +
-        '<div class="member-row__options">' +
-          '<span class="member-row__label">Azúcar</span>' +
-          '<label class="mini-opt">' +
-            '<input type="radio" name="sugar-' + member.id + '" value="no"' +
-              (sugar === false ? ' checked' : '') + '> OK' +
-          '</label>' +
-          '<label class="mini-opt">' +
-            '<input type="radio" name="sugar-' + member.id + '" value="si"' +
-              (sugar === true ? ' checked' : '') + '> Restricción' +
-          '</label>' +
-        '</div>' +
-        '<div class="member-row__options">' +
-          '<span class="member-row__label">Dieta</span>' +
-          '<label class="mini-opt">' +
+        '<div class="member-row__choices">' +
+          '<label class="diet-opt">' +
             '<input type="radio" name="diet-' + member.id + '" value="no"' +
-              (veg === false ? ' checked' : '') + '> Carne' +
+              (veg === false ? ' checked' : '') + '> Carnívoro' +
           '</label>' +
-          '<label class="mini-opt">' +
+          '<label class="diet-opt">' +
             '<input type="radio" name="diet-' + member.id + '" value="si"' +
-              (veg === true ? ' checked' : '') + '> Vegetariano/a' +
+              (veg === true ? ' checked' : '') + '> Vegetariano' +
           '</label>' +
         '</div>' +
       '</div>';
@@ -332,8 +318,6 @@
       });
       els.memberList.appendChild(buildMemberRow(member, saved));
     });
-
-    observeMemberRows();
   }
 
   function toggleAttendingFields(show) {
@@ -422,16 +406,10 @@
       };
 
       if (attending) {
-        const sugar = row.querySelector(
-          'input[name="sugar-' + memberId + '"]:checked'
-        );
         const diet = row.querySelector(
           'input[name="diet-' + memberId + '"]:checked'
         );
 
-        if (sugar) {
-          item.sugar_restriction = sugar.value === 'si';
-        }
         if (diet) {
           item.vegetarian = diet.value === 'si';
         }
@@ -618,30 +596,6 @@
 
     items.forEach(function (el) {
       observer.observe(el);
-    });
-  }
-
-  function observeMemberRows() {
-    const rows = document.querySelectorAll('.member-row.reveal:not(.is-visible)');
-
-    if (!rows.length || !('IntersectionObserver' in window)) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.2 }
-    );
-
-    rows.forEach(function (row) {
-      observer.observe(row);
     });
   }
 
